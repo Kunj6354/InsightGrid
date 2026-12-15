@@ -1,0 +1,38 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+# Node and build output
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+playwright-report/
+test-results/
+# Local runtime and editor artifacts
+*.log
+logs/
+.local/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
