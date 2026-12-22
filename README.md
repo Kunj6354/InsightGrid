@@ -1,6 +1,6 @@
 # InsightGrid
 
-A local, non-commercial multi-source intelligence dashboard. V1 is under development; no runtime or provider adapters exist yet.
+A local, non-commercial multi-source intelligence dashboard. V1 is under development. The backend foundation is implemented and verified; provider integrations and the frontend remain pending.
 
 ## Baseline
 
@@ -15,4 +15,4 @@ Local ports are provisionally 5178 (frontend), 8088 (backend), and 6382 (Redis o
 
 ## Status
 
-Planning specifications and repository skeleton only. Dependency setup, application code, tests, deployment, attribution review and release are pending. No license or public distribution grant is established by this baseline.
+Dependency baseline and backend foundation completed. Seven versioned application routes and two health endpoints are registered. Application data routes intentionally return unavailable responses until real provider integrations are implemented. Redis caching, provider services, frontend, deployment, attribution review and release remain pending. No license or public distribution grant is established by this baseline.
