@@ -1,0 +1,26 @@
+[
+  {
+    "place_id": 100001,
+    "osm_type": "relation",
+    "osm_id": 200001,
+    "lat": "22.30",
+    "lon": "73.20",
+    "display_name": "Vadodara, Gujarat, India",
+    "address": {
+      "country": "India",
+      "country_code": "in"
+    }
+  },
+  {
+    "place_id": 100002,
+    "osm_type": "node",
+    "osm_id": 200002,
+    "lat": "22.31",
+    "lon": "73.21",
+    "display_name": "Vadodara District, Gujarat, India",
+    "address": {
+      "country": "India",
+      "country_code": "in"
+    }
+  }
+]

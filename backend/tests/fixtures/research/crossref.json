@@ -1,0 +1,22 @@
+{
+  "status": "ok",
+  "message": {
+    "items": [
+      {
+        "DOI": "10.99999/synthetic-001",
+        "title": ["Synthetic research fixture"],
+        "author": [
+          {"given": "Example", "family": "Researcher"}
+        ],
+        "published": {"date-parts": [[2025, 3, 10]]},
+        "is-referenced-by-count": 12
+      },
+      {
+        "DOI": "10.99999/synthetic-002",
+        "title": ["Second synthetic research fixture"],
+        "published": {"date-parts": [[2024]]},
+        "is-referenced-by-count": 0
+      }
+    ]
+  }
+}
