@@ -35,6 +35,8 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://127.0.0.1:5178"]
     )
 
+    providers_enabled: bool = False
+    client_requests_per_minute: int = Field(default=120, ge=1, le=10000)
     max_outbound_concurrency: int = Field(default=6, ge=1, le=6)
     request_deadline_seconds: float = Field(default=8, gt=0, le=8)
     dashboard_deadline_seconds: float = Field(default=2.5, gt=0, le=2.5)

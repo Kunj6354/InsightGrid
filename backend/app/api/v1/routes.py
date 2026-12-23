@@ -1,9 +1,14 @@
-from datetime import datetime, timezone
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException
+
+from app.integrations.frankfurter import UnsupportedCurrencyError
+from app.integrations.endpoints import Operation
+from app.services import unavailable, disabled_dashboard
 
 from app.schemas.requests import (
     CurrencyHistoryQuery,
@@ -21,7 +26,6 @@ from app.schemas.responses import (
     GitHubResponse,
     LocationResponse,
     ResearchResponse,
-    ResponseMeta,
     WeatherResponse,
 )
 
@@ -31,7 +35,15 @@ class ApiErrorResponse(BaseModel):
     error: ErrorInfo
 
 
+async def check_limit(request: Request):
+    client = request.client.host if request.client else "unknown"
+    retry = request.app.state.client_limit.retry_after(client)
+    if retry:
+        raise HTTPException(429, headers={"Retry-After": str(retry)})
+
+
 router = APIRouter(
+    dependencies=[Depends(check_limit)],
     prefix="/api/v1",
     responses={
         422: {
@@ -41,6 +53,7 @@ router = APIRouter(
         429: {
             "model": ApiErrorResponse,
             "description": "Rate limited",
+            "headers": {"Retry-After": {"schema": {"type": "integer"}}},
         },
         500: {
             "model": ApiErrorResponse,
@@ -50,21 +63,30 @@ router = APIRouter(
 )
 
 
-def unavailable(response_type, sources):
-    return response_type(
-        status="unavailable",
-        data=None,
-        meta=ResponseMeta(
-            sources=sources,
-            fetched_at=None,
-            cache_status="none",
-            source_time=None,
-        ),
-        error=ErrorInfo(
-            code="DATA_SERVICE_NOT_READY",
-            message="Data service is not available yet.",
-        ),
-    )
+async def dispatch(request, response, query, operation=None):
+    service = request.app.state.service
+    try:
+        if operation is None:
+            identifier = UUID(request.state.request_id)
+            result = (
+                await service.dashboard(query, identifier)
+                if service else disabled_dashboard(identifier)
+            )
+            modules = [result.weather, result.currency, result.research, result.github]
+            if query.city is not None:
+                modules.append(result.location)
+            if all(module.status == "unavailable" for module in modules):
+                response.status_code = 503
+        else:
+            result = (
+                await service.standalone(operation, query)
+                if service else unavailable(operation, "DATA_SERVICE_NOT_READY")
+            )
+            if result.status == "unavailable":
+                response.status_code = 503
+        return result
+    except UnsupportedCurrencyError:
+        raise RequestValidationError([]) from None
 
 
 @router.get(
@@ -75,10 +97,10 @@ def unavailable(response_type, sources):
 )
 async def location_search(
     query: Annotated[LocationQuery, Query()],
+    request: Request,
     response: Response,
 ) -> LocationResponse:
-    response.status_code = 503
-    return unavailable(LocationResponse, ["nominatim"])
+    return await dispatch(request, response, query, Operation.LOCATION)
 
 
 @router.get(
@@ -89,10 +111,10 @@ async def location_search(
 )
 async def weather(
     query: Annotated[WeatherQuery, Query()],
+    request: Request,
     response: Response,
 ) -> WeatherResponse:
-    response.status_code = 503
-    return unavailable(WeatherResponse, ["open-meteo"])
+    return await dispatch(request, response, query, Operation.WEATHER)
 
 
 @router.get(
@@ -103,10 +125,10 @@ async def weather(
 )
 async def currency(
     query: Annotated[CurrencyQuery, Query()],
+    request: Request,
     response: Response,
 ) -> CurrencyResponse:
-    response.status_code = 503
-    return unavailable(CurrencyResponse, ["frankfurter"])
+    return await dispatch(request, response, query, Operation.CURRENCY)
 
 
 @router.get(
@@ -117,10 +139,10 @@ async def currency(
 )
 async def currency_history(
     query: Annotated[CurrencyHistoryQuery, Query()],
+    request: Request,
     response: Response,
 ) -> CurrencyResponse:
-    response.status_code = 503
-    return unavailable(CurrencyResponse, ["frankfurter"])
+    return await dispatch(request, response, query, Operation.CURRENCY_HISTORY)
 
 
 @router.get(
@@ -131,10 +153,10 @@ async def currency_history(
 )
 async def research(
     query: Annotated[ResearchQuery, Query()],
+    request: Request,
     response: Response,
 ) -> ResearchResponse:
-    response.status_code = 503
-    return unavailable(ResearchResponse, ["openalex", "crossref"])
+    return await dispatch(request, response, query, Operation.OPENALEX)
 
 
 @router.get(
@@ -145,10 +167,10 @@ async def research(
 )
 async def github_trending(
     query: Annotated[GitHubQuery, Query()],
+    request: Request,
     response: Response,
 ) -> GitHubResponse:
-    response.status_code = 503
-    return unavailable(GitHubResponse, ["github"])
+    return await dispatch(request, response, query, Operation.GITHUB)
 
 
 @router.get(
@@ -162,17 +184,4 @@ async def dashboard(
     request: Request,
     response: Response,
 ) -> DashboardResponse:
-    response.status_code = 503
-
-    return DashboardResponse(
-        request_id=UUID(request.state.request_id),
-        generated_at=datetime.now(timezone.utc),
-        location=unavailable(LocationResponse, ["nominatim"]),
-        weather=unavailable(WeatherResponse, ["open-meteo"]),
-        currency=unavailable(CurrencyResponse, ["frankfurter"]),
-        research=unavailable(
-            ResearchResponse,
-            ["openalex", "crossref"],
-        ),
-        github=unavailable(GitHubResponse, ["github"]),
-    )
+    return await dispatch(request, response, query)

@@ -1,6 +1,6 @@
 # InsightGrid
 
-A local, non-commercial multi-source intelligence dashboard. V1 is under development; the backend foundation and all six provider adapters have been implemented and verified with offline tests.
+A local, non-commercial multi-source intelligence dashboard. V1 is under development; the seven backend data routes are implemented and provider access defaults to disabled.
 
 ## Baseline
 
@@ -13,17 +13,29 @@ Read [V1 scope](docs/V1_SCOPE.md), [architecture](docs/V1_ARCHITECTURE.md), [API
 
 Local ports are provisionally 5178 (frontend), 8088 (backend), and 6382 (Redis only if a host mapping is needed). Do not reuse or stop unrelated services.
 
-## Status
+## Backend through IG-V1-06
 
-The verified dependency baseline, backend foundation and six provider adapters are complete. The backend regression suite contains 282 passing tests, including seven cross-provider integration tests.
+From `backend` with the pinned Python 3.12 environment, run
+`.venv\Scripts\python.exe -m app`. Use a dedicated Redis instance at
+`REDIS_URL`. Liveness checks the process and readiness checks Redis.
+With `PROVIDERS_ENABLED=false` valid data requests return 503.
+Explicitly enable providers only for intended live use after reviewing
+[provider policy](docs/V1_PROVIDER_POLICY.md) and configuring a genuine
+`NOMINATIM_CONTACT`. Keep credentials out of source control.
 
-Provider adapters are verified using synthetic fixtures and isolated HTTP transport tests. Application data routes intentionally remain unavailable until Redis-backed caching, quota control and service orchestration are implemented.
+The single-instance server allows 120 versioned requests per client address
+per rolling minute by default (`CLIENT_REQUESTS_PER_MINUTE`). HTTP 429
+includes Retry-After in seconds. Redis coordinates outbound quotas separately.
+Standalone requests have an 8 s budget and dashboards share 2.5 s across
+modules. Check each module's status even on HTTP 200. Submit city searches
+explicitly and send the selected lat/lon pair to resolve ambiguity.
 
-Live provider acceptance, frontend implementation, Docker Compose deployment, attribution review and release remain pending.
+Run `.venv\Scripts\python.exe -m pytest -p no:cacheprovider -q` for offline
+regression (419 tests). See [adapter](docs/V1_PROVIDER_ADAPTERS.md),
+[Redis](docs/V1_REDIS_ACCEPTANCE.md) and [service acceptance](docs/V1_SERVICE_ACCEPTANCE.md)
+for evidence and limitations.
 
-See [provider adapter acceptance](docs/V1_PROVIDER_ADAPTERS.md).
+Next is IG-V1-07 frontend implementation. Live provider checks, browser
+acceptance, Compose deployment, attribution review and release remain pending.
 
 No license or public distribution grant is established by this baseline.
-
-
-Redis caching, provider quotas, cooldowns and request coalescing have passed native isolated Redis acceptance. See [Redis acceptance](docs/V1_REDIS_ACCEPTANCE.md). Service orchestration and application route activation are next.

@@ -19,6 +19,7 @@ from app.core.lifespan import build_lifespan, build_redis_client
 def create_app(
     settings: Settings | None = None,
     redis_factory=build_redis_client,
+    *, http_transport=None,
 ) -> FastAPI:
     configuration = settings if settings is not None else Settings()
 
@@ -26,7 +27,7 @@ def create_app(
         title="InsightGrid",
         version="0.1.0",
         debug=False,
-        lifespan=build_lifespan(configuration, redis_factory),
+        lifespan=build_lifespan(configuration, redis_factory, http_transport),
     )
 
     application.state.settings = configuration
@@ -37,7 +38,7 @@ def create_app(
         allow_credentials=False,
         allow_methods=["GET"],
         allow_headers=["Content-Type", "X-Request-ID"],
-        expose_headers=["X-Request-ID"],
+        expose_headers=["X-Request-ID", "Retry-After"],
     )
 
     application.add_exception_handler(

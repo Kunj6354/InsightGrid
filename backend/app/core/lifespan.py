@@ -4,6 +4,8 @@ import httpx
 from redis.asyncio import Redis
 
 from app.config.settings import Settings
+from app.services import DataService
+from app.middleware.client_limit import ClientLimit
 
 
 def build_redis_client(settings: Settings) -> Redis:
@@ -15,13 +17,14 @@ def build_redis_client(settings: Settings) -> Redis:
     )
 
 
-def build_lifespan(settings: Settings, redis_factory=build_redis_client):
+def build_lifespan(settings: Settings, redis_factory=build_redis_client, http_transport=None):
     @asynccontextmanager
     async def lifespan(app):
         redis_client = redis_factory(settings)
 
         try:
             async with httpx.AsyncClient(
+                transport=http_transport,
                 timeout=settings.request_deadline_seconds,
                 limits=httpx.Limits(
                     max_connections=settings.max_outbound_concurrency,
@@ -32,6 +35,11 @@ def build_lifespan(settings: Settings, redis_factory=build_redis_client):
             ) as http_client:
                 app.state.redis = redis_client
                 app.state.http_client = http_client
+                app.state.client_limit = ClientLimit(settings.client_requests_per_minute)
+                app.state.service = (
+                    DataService(settings, redis_client, http_client)
+                    if settings.providers_enabled else None
+                )
                 yield
         finally:
             await redis_client.aclose()
