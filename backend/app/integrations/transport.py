@@ -144,12 +144,41 @@ class ProviderTransport:
                                     deadline,
                                 )
 
-                                return await self._fetch(
-                                    endpoint.url,
-                                    params,
-                                    safe_headers,
-                                    deadline,
-                                )
+                                try:
+                                    return await self._fetch(
+                                        endpoint.url,
+                                        params,
+                                        safe_headers,
+                                        deadline,
+                                    )
+
+                                except ProviderFailure as exc:
+                                    if exc.code == FailureCode.RATE_LIMITED:
+                                        feedback = getattr(
+                                            self.quota,
+                                            "record_rate_limit",
+                                            None,
+                                        )
+
+                                        if callable(feedback):
+                                            try:
+                                                await feedback(
+                                                    endpoint.provider,
+                                                    exc.retry_after,
+                                                    deadline,
+                                                )
+                                            except Exception:
+                                                # Feedback errors must not
+                                                # trigger another request.
+                                                pass
+
+                                            raise ProviderFailure(
+                                                FailureCode.RATE_LIMITED,
+                                                retryable=False,
+                                                retry_after=exc.retry_after,
+                                            ) from None
+
+                                    raise
 
                     except ProviderFailure as exc:
                         if (

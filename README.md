@@ -24,3 +24,6 @@ Live provider acceptance, frontend implementation, Docker Compose deployment, at
 See [provider adapter acceptance](docs/V1_PROVIDER_ADAPTERS.md).
 
 No license or public distribution grant is established by this baseline.
+
+
+Redis caching, provider quotas, cooldowns and request coalescing have passed native isolated Redis acceptance. See [Redis acceptance](docs/V1_REDIS_ACCEPTANCE.md). Service orchestration and application route activation are next.
