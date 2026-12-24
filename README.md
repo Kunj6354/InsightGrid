@@ -35,7 +35,26 @@ regression (419 tests). See [adapter](docs/V1_PROVIDER_ADAPTERS.md),
 [Redis](docs/V1_REDIS_ACCEPTANCE.md) and [service acceptance](docs/V1_SERVICE_ACCEPTANCE.md)
 for evidence and limitations.
 
-Next is IG-V1-07 frontend implementation. Live provider checks, browser
-acceptance, Compose deployment, attribution review and release remain pending.
+## React dashboard through IG-V1-07
+
+With Node 22 and npm 10, run `npm ci` in `frontend` for a new checkout.
+Start the backend as above, then run `npm run dev` in `frontend` and open
+[InsightGrid](http://127.0.0.1:5178). Vite proxies /api to 127.0.0.1:8088.
+Provider access stays disabled by default. The UI displays unavailable
+states until the backend has authorized provider access and working Redis.
+
+Submit a city with an optional two-letter country code and choose among
+matches. Enter three-letter currencies with comma-separated quotes.
+Use Plot rates for dated observations and Search papers for a new topic.
+Refresh all retains submitted selections. GitHub discovery ranks recent
+repositories by total stars.
+
+Run `npm run typecheck`, `npm test`, `npm run build` and `npm run e2e`.
+Stop the dev server first so the browser suite can own port 5178.
+See [frontend acceptance](docs/V1_FRONTEND_ACCEPTANCE.md) for Chromium
+configuration, screenshot paths and controlled browser measurements.
+
+Next is IG-V1-08 isolated Compose deployment. Live provider checks,
+full browser qualification, attribution review and release remain pending.
 
 No license or public distribution grant is established by this baseline.

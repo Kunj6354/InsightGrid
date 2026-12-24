@@ -20,5 +20,13 @@
     "@types/node": "22.20.8",
     "vitest": "5.1.2",
     "@playwright/test": "1.66.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "e2e": "playwright test",
+    "preview": "vite preview"
   }
 }
