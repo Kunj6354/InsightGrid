@@ -42,7 +42,7 @@ async def test_location_search_success():
         assert request.url.params["countrycodes"] == "in"
         assert request.url.params["limit"] == "5"
         assert request.headers["user-agent"] == (
-            f"InsightGrid/0.1 ({CONTACT})"
+            f"InsightGrid/1.0 ({CONTACT})"
         )
 
         return httpx.Response(200, json=fixture_data())

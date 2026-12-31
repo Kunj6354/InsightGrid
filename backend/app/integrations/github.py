@@ -93,7 +93,7 @@ class GitHubAdapter:
 
         headers = {
             "Accept": "application/vnd.github+json",
-            "User-Agent": "InsightGrid/0.1",
+            "User-Agent": "InsightGrid/1.0",
             "X-GitHub-Api-Version": API_VERSION,
         }
 

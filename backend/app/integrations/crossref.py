@@ -97,7 +97,7 @@ class CrossrefAdapter:
             Operation.CROSSREF,
             params,
             deadline=deadline,
-            headers={"User-Agent": "InsightGrid/0.1"},
+            headers={"User-Agent": "InsightGrid/1.0"},
         )
 
         return self.normalize(payload, query)

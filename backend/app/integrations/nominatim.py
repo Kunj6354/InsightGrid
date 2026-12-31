@@ -51,7 +51,7 @@ class NominatimAdapter:
         ):
             raise ProviderFailure(FailureCode.UNAVAILABLE)
 
-        return f"InsightGrid/0.1 ({self.contact})"
+        return f"InsightGrid/1.0 ({self.contact})"
 
     async def search(
         self,

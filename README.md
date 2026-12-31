@@ -96,6 +96,7 @@ Stop the dev server or Compose frontend before running `npm run e2e` so Playwrig
 - [Service & HTTP routes (IG-V1-06)](docs/V1_SERVICE_ACCEPTANCE.md)
 - [React dashboard (IG-V1-07)](docs/V1_FRONTEND_ACCEPTANCE.md)
 - [Docker Compose & E2E (IG-V1-08)](docs/V1_COMPOSE_ACCEPTANCE.md)
+- [Security & vulnerability review (IG-V1-09)](docs/V1_SECURITY_ACCEPTANCE.md)
 
 ## Licensing & Release Notes
 
