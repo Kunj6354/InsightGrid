@@ -25,7 +25,7 @@ def create_app(
 
     application = FastAPI(
         title="InsightGrid",
-        version="0.1.0",
+        version="1.0.0",
         debug=False,
         lifespan=build_lifespan(configuration, redis_factory, http_transport),
     )
