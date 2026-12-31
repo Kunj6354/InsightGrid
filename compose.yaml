@@ -1,0 +1,59 @@
+name: insightgrid-v1
+x-runtime: &runtime
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+  logging:
+    options: {max-size: "5m", max-file: "2"}
+x-check: &check
+  interval: 5s
+  timeout: 3s
+  retries: 8
+  start_period: 10s
+services:
+  redis:
+    <<: *runtime
+    image: redis:7@sha256:71da9275c5f3fcb97d0fa0c8c5b36cc995327265420f17a04bfd544f458059f7
+    user: redis
+    command: [redis-server, --appendonly, "yes", --appendfsync, everysec, --maxmemory, 128mb, --maxmemory-policy, noeviction]
+    volumes: ["quota:/data"]
+    networks: [data]
+    healthcheck:
+      <<: *check
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+  backend:
+    <<: *runtime
+    build: ./backend
+    environment:
+      APP_ENV: production
+      APP_HOST: 0.0.0.0
+      REDIS_URL: redis://redis:6379/0
+      PROVIDERS_ENABLED: ${PROVIDERS_ENABLED:-false}
+      NOMINATIM_CONTACT: ${NOMINATIM_CONTACT:-}
+      CROSSREF_MAILTO: ${CROSSREF_MAILTO:-}
+      OPENALEX_API_KEY: ${OPENALEX_API_KEY:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    ports: ["127.0.0.1:8088:8088"]
+    depends_on:
+      redis: {condition: service_healthy}
+    networks: [data, web]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health/ready',timeout=2)"]
+  frontend:
+    <<: *runtime
+    build: ./frontend
+    ports: ["127.0.0.1:5178:8080"]
+    networks: [web]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+networks:
+  data: {internal: true}
+  web: {}
+volumes:
+  quota: {}

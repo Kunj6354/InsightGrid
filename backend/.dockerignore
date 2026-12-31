@@ -1,0 +1,6 @@
+**
+!app/
+!app/**/*.py
+!requirements-linux-py312.lock
+**/__pycache__/
+**/*.pyc
