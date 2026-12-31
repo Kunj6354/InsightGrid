@@ -95,6 +95,7 @@ Stop the dev server or Compose frontend before running `npm run e2e` so Playwrig
 - [Redis cache & quotas (IG-V1-05)](docs/V1_REDIS_ACCEPTANCE.md)
 - [Service & HTTP routes (IG-V1-06)](docs/V1_SERVICE_ACCEPTANCE.md)
 - [React dashboard (IG-V1-07)](docs/V1_FRONTEND_ACCEPTANCE.md)
+- [Docker Compose & E2E (IG-V1-08)](docs/V1_COMPOSE_ACCEPTANCE.md)
 
 ## Licensing & Release Notes
 
